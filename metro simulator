@@ -1,0 +1,375 @@
+lue_noida_stations=[]#line from dwarka sec21 to Noida elec. city
+blue_vaishali_stations=[]#line form dawrka sec21 to vaishali
+blue_noida_times=[]#travel time between stations on blue noida line
+blue_vaishali_times=[]#travel time between stations on blue vaishali line 
+magenta_stations=[]#magenta line from janakpuri west to botanical garden
+magenta_times=[]#travel time between stations on magenta line
+
+#COMPLETE FASTEST TIME PATH CALCULATOR[line 29 - ln 124]** 
+
+
+#CHANGE THE FILE ADDRESS TO THE SAVED ONE, PUT THE ENTIRE ADDRESS TO PREVENT ERRORS
+# pls
+with open("C:\\Users\\Aarnav\\OneDrive\\Desktop\\IP assignment\\New Text Document.txt",'r', encoding="utf-8") as f:
+    for i in range(52):#unpacking 
+        a,b=f.readline().strip().split(',')
+        blue_noida_stations.append(a)
+        blue_noida_times.append(int(b))
+
+    a=f.readline()
+
+    for i in range(43):
+        a,b=f.readline().strip().split(',')
+        blue_vaishali_stations.append(a)
+        blue_vaishali_times.append(int(b))
+
+    a=f.readline()
+    
+    for i in range(27):
+        a,b=f.readline().strip().split(',')
+        magenta_stations.append(a)
+        magenta_times.append(int(b))
+
+def blue_path_calc(start_station, end_station, entrance_time):
+    total_time=0
+    if (start_station in blue_noida_stations) and (end_station in blue_noida_stations):#Noida Electronic City line calc
+        index_start=blue_noida_stations.index(start_station)
+        index_end=blue_noida_stations.index(end_station)
+        if index_start>index_end:#Reverse direction w.r.t. blue_noida_stations
+            a,b=-1,-1
+            train_direction="Dwarka Sector 21"
+            #time calculation continue****************
+            next_train_time=metro_timings_module(start_station,train_direction, entrance_time)
+            print("Towards "+train_direction)
+            print('Train arrives at '+str(next_train_time))
+
+        elif index_start<index_end:#Forward direction w.r.t. blue_noida_stations
+            a=1
+            b=0
+            train_direction="Noida Electronic City"
+            #time calculation continue*****************
+            next_train_time=metro_timings_module(start_station,train_direction, entrance_time)
+            print("Towards "+train_direction)
+            print('Train arrives at '+str(next_train_time))
+
+        else:#same station
+            print('Same station')
+            return 0
+        for i in blue_noida_times[index_start+b:index_end+b:a]:#a and b are values to correct the deviation in reverse direction travel
+            total_time+=i
+
+        time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time)
+        time_reached_min = time_reached_min % 1440
+        time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+        print("Time reached "+str(time_reached))
+        return total_time,time_reached
+    
+    elif (start_station in blue_vaishali_stations) and (end_station in blue_vaishali_stations):#Vaishali line calc
+        index_start=blue_vaishali_stations.index(start_station)
+        index_end=blue_vaishali_stations.index(end_station)
+        if index_start>index_end:#Reverse direction w.r.t. blue_vaishali_stations
+            a,b=-1,-1
+            train_direction='Dwarka Sector 21'
+            #time calculation continue*****************
+            next_train_time=metro_timings_module(start_station,train_direction, entrance_time)
+            print("Towards "+train_direction)
+            print('Train arrives at '+str(next_train_time))
+
+        elif index_start<index_end:#Forward direction w.r.t. blue_vaishali_stations
+            a=1
+            b=0
+            train_direction='Vaishali'
+            #time calculation continue******************
+            next_train_time=metro_timings_module(start_station,train_direction, entrance_time)
+            print("Towards "+train_direction)
+            print('Train arrives at '+str(next_train_time))
+
+        else:#same station
+            print('Same station')
+            return 0
+        for i in blue_vaishali_times[index_start+b:index_end+b:a]:#a and b are temp. values to correct the deviation in reverse direction travel
+            total_time+=i
+
+        time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time)
+        time_reached_min = time_reached_min % 1440
+        time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+        print("Time reached "+str(time_reached))
+        return total_time,time_reached
+    
+    else:#________Blue line through Yamuna Bank intersection
+        yamuna_index1, yamuna_index2 = blue_noida_stations.index('Yamuna Bank'), blue_vaishali_stations.index('Yamuna Bank')
+
+        #starting station checking if-else block
+        if start_station in blue_noida_stations:
+            index_start=blue_noida_stations.index(start_station)
+            for i in blue_noida_times[yamuna_index1:index_start]:
+                total_time+=i
+
+            train_direction='Dwarka Sector 21'
+            print('Towards '+train_direction)
+            next_train_time=metro_timings_module(start_station, train_direction, entrance_time)
+            print('Train arrives at '+next_train_time)
+            time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time)
+            time_reached_min = time_reached_min % 1440
+            time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+            print('Arrive at Yamuna Bank at '+time_reached)
+            print('Change platforms towards Vaishali')
+            print('5 minutes change time')
+            time_reached_min+=5
+
+            total_time_vaishali=0#to store only vaishali direction time
+            index_end=blue_vaishali_stations.index(end_station)
+            time_vaishali=f"{time_reached_min//60:02d}{time_reached_min%60:02d}"
+            for i in blue_vaishali_times[yamuna_index2:index_end]:
+                total_time+=i
+                total_time_vaishali+=i
+            
+            train_direction='Vaishali'
+            next_train_time=metro_timings_module('Yamuna Bank',train_direction,time_vaishali)
+            print('Train arrives at '+next_train_time)
+            time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time_vaishali)
+            time_reached_min = time_reached_min % 1440
+            time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+            print('Arrive at '+end_station+' at '+time_reached)
+
+
+        else:
+            index_start=blue_vaishali_stations.index(start_station)
+            for i in blue_vaishali_times[yamuna_index2:index_start]:
+                total_time+=i
+
+            train_direction='Dwarka Sector 21'
+            print('Towards '+train_direction)
+            next_train_time=metro_timings_module(start_station, train_direction, entrance_time)
+            print('Train arrives at '+next_train_time)
+            time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time)
+            time_reached_min = time_reached_min % 1440
+            time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+            print('Arrive at Yamuna Bank at '+time_reached)
+            print('Change platforms towards Noida Electronic City')
+            print('5 minutes change time')
+            time_reached_min+=5
+
+            total_time_noida=0
+            index_end=blue_noida_stations.index(end_station)
+            time_noida = f"{time_reached_min//60:02d}{time_reached_min%60:02d}"
+            for i in blue_noida_times[yamuna_index1:index_end]:
+                total_time+=i
+                total_time_noida+=i
+                
+            train_direction='Noida Electronic City'
+            next_train_time=metro_timings_module('Yamuna Bank',train_direction,time_noida)
+            print('Train arrives at '+next_train_time)
+            time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time_noida)
+            time_reached_min = time_reached_min % 1440
+            time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+            print('Arrive at '+end_station+' at '+time_reached)
+            
+
+        return total_time,time_reached
+
+def magenta_path_calc(start_station,end_station, entrance_time):
+    total_time=0
+    index_start=magenta_stations.index(start_station)
+    index_end=magenta_stations.index(end_station)
+
+    if index_start>index_end:
+        a,b=-1,-1
+        train_direction='Krishna Park Extension'
+        next_train_time=metro_timings_module(start_station,train_direction, entrance_time)
+        print("Towards "+train_direction)
+        print('Train arrives at '+str(next_train_time))
+
+    elif index_end>index_start:
+        a=1
+        b=0
+        train_direction='Botanical Garden'
+        next_train_time=metro_timings_module(start_station,train_direction, entrance_time)
+        print("Towards "+train_direction)
+        print('Train arrives at '+str(next_train_time))
+    else:
+        print('Same station')
+        return 0
+    for i in magenta_times[index_start+b:index_end+b:a]:#a and b are values to correct the deviation in reverse direction travel
+        total_time+=i
+    time_reached_min=int(next_train_time[:2])*60 + int(next_train_time[3:])+(total_time)
+    time_reached_min = time_reached_min % 1440
+    time_reached=f"{time_reached_min//60:02d}:{time_reached_min%60:02d}"
+    print("Time reached "+str(time_reached))
+    return total_time,time_reached
+
+def inter_color_path_calc(start_station,end_station, entrance_time):
+    if start_station in blue_stations:
+        path1_blue,time_reached_blue=blue_path_calc(start_station,'Botanical Garden', entrance_time)
+        interchange_time=5
+        print('Interchange station time is '+str(interchange_time))
+        t1=int(time_reached_blue[:2])*60 + int(time_reached_blue[2:])
+        t1=t1+interchange_time
+        time_reached_blue=f"{t1//60:02d}{t1%60:02d}"
+        path1_magenta,time_reached_magenta=magenta_path_calc('Botanical Garden',end_station,time_reached_blue)
+        path1=path1_blue+path1_magenta
+
+        path2_blue,time_reached_blue=blue_path_calc(start_station,'Janakpuri West',entrance_time)
+        interchange_time=10
+        print('Interchange station time is '+str(interchange_time))
+        t1=int(time_reached_blue[:2])*60 + int(time_reached_blue[2:])
+        t1=t1+interchange_time
+        time_reached_blue=f"{t1//60:02d}{t1%60:02d}"
+        path2_magenta,time_reached_magenta=magenta_path_calc('Janakpuri West',end_station,time_reached_blue)
+        path2=path2_blue+path2_magenta
+
+        if path1<=path2:
+            return path1
+        else:
+            return path2
+    else:
+        path1_magenta,time_reached_magenta=magenta_path_calc(start_station,'Botanical Garden',entrance_time)
+        interchange_time=5
+        print('Interchange station time is '+str(interchange_time))
+        t1=int(time_reached_magenta[:2])*60 + int(time_reached_magenta[2:])
+        t1=t1+interchange_time
+        time_reached_magenta=f"{t1//60:02d}{t1%60:02d}"
+        path1_blue,time_reached_blue=blue_path_calc('Botanical Garden',end_station,time_reached_magenta)
+        path1=path1_blue+path1_magenta
+
+        path2_magenta,time_reached_magenta=magenta_path_calc(start_station,'Janakpuri West',entrance_time)
+        interchange_time=10
+        print('Interchange station time is '+str(interchange_time))
+        t1=int(time_reached_magenta[:2])*60 + int(time_reached_magenta[2:])
+        t1=t1+interchange_time
+        time_reached_magenta=f"{t1//60:02d}{t1%60:02d}"
+        path2_blue,time_reached_blue=blue_path_calc('Janakpuri West',end_station,time_reached_magenta)
+        path2=path2_blue+path2_magenta
+
+        if path1<=path2:
+            return path1
+        else:
+            return path2
+
+blue_stations=set(blue_noida_stations+blue_vaishali_stations) # Combined Blue Line stations, only for membership checking
+all_stations=set(blue_noida_stations+blue_vaishali_stations+magenta_stations)#only to check valid station inputs. Not for operations
+
+def metro_timings_module(station, direction, entrance_time):#entrance time in HHMM format(str)
+    T = int(entrance_time[:2]) * 60 + int(entrance_time[2:])#convert to minutes
+    
+    def next_train(stations, times, terminal_from_start):
+        if terminal_from_start==True:
+            deviation = sum(times[:stations.index(station)])
+        else:
+            deviation = sum(times[stations.index(station):])
+        first_train = 360 + deviation
+        last_train  = 1380 + deviation
+        if T < first_train or T > last_train:
+            return None
+        #8-10 am peak
+        peak1_s = 480 + deviation
+        peak1_e = 600 + deviation
+        #5-7 pm peak
+        peak2_s = 1020 + deviation
+        peak2_e = 1140 + deviation
+        if (peak1_s <= T and T <= peak1_e) or (peak2_s <= T and T<= peak2_e):
+            freq=4
+        else:
+            freq=8
+        delta = T - first_train
+        if delta < 0:
+            return first_train
+        wait = (freq - (delta % freq)) % freq
+        return T + wait
+
+    candidates = []
+    # Blue Noida branch
+    if station in blue_noida_stations:
+        if direction == "Noida Electronic City":
+            candidates.append(next_train(blue_noida_stations, blue_noida_times, True))
+        elif direction == "Dwarka Sector 21":
+            candidates.append(next_train(blue_noida_stations, blue_noida_times, False))
+    # Blue Vaishali branch
+    if station in blue_vaishali_stations:
+        if direction == "Vaishali":
+            candidates.append(next_train(blue_vaishali_stations, blue_vaishali_times, True))
+        elif direction == "Dwarka Sector 21":
+            candidates.append(next_train(blue_vaishali_stations, blue_vaishali_times, False))
+    # Magenta line
+    if station in magenta_stations:
+        if direction == "Janakpuri West":
+            candidates.append(next_train(magenta_stations, magenta_times, True))
+        elif direction == "Botanical Garden":
+            candidates.append(next_train(magenta_stations, magenta_times, False))
+    candidates = [t for t in candidates if t is not None]
+
+    if len(candidates)==0:
+        return "No service available"
+
+    arrival = min(candidates)# TO TAKE THE MINIMUM TIME IN CASE OF YAMUNA BANK
+    arrival = arrival % 1440
+    return f"{arrival//60:02d}:{arrival%60:02d}"#out 
+
+def fare_calculator(total_time):
+    if total_time<20:
+        return 20
+    elif total_time<40:
+        return 40
+    else:
+        return 60
+
+
+module_selector=input('Metro timings:1, Ride journey planner:2 | Select function: ')
+if module_selector=='1':#metro timing module
+    start_station=str(input('Enter station: ').strip())
+    entrance_time=input('Time of entry in 24 hour HHMM format(NO SEPERATOR): ')
+    direction=input('Enter metro direction: ')
+    Valid_Time=False
+    try:
+        if len(entrance_time)==4 and (int(entrance_time[0:2])<24) and (int(entrance_time[2:])<60):
+            Valid_Time=True
+        else:
+            print('Invalid time input! Please try again')
+    except ValueError:
+        print('Invalid time input! Please try again')
+    except TypeError:
+        print('Invalid time input! Please try again')
+    if Valid_Time==True:
+        if start_station in all_stations:
+            if start_station=='zero_index_rectifier':
+                print('Invalid station input! Please try again')
+            else:
+                print('Train will arrive at '+metro_timings_module(start_station, direction, entrance_time))
+        else:
+            print("Invalid station input! Please try again")
+
+elif module_selector=='2':#journey planner module
+    start_station=str(input('Enter boarding station: ').strip())
+    end_station=str(input('Enter destination station: ').strip())
+    entrance_time=str(input('Time of entry in 24 hour HHMM format(NO SEPERATOR): '))
+    Valid_Time=False
+    try:
+        if (len(entrance_time)==4) and (int(entrance_time[0:2])<24) and (int(entrance_time[2:])<60):
+            Valid_Time=True
+        else:
+            print('Invalid time input! Please try again')
+    except ValueError:
+        print('Invalid time input! Please try again')
+    except TypeError:
+        print('Invalid time input! Please try again')
+    if Valid_Time==True:
+        #PATH LENGTH CALCULATOR INITIALIZER**
+            if (start_station in all_stations) and (end_station in all_stations):
+                if start_station=='zero_index_rectifier' or end_station=='zero_index_rectifier':
+                    print("Invalid station input/s! Please try again")
+                elif (start_station in blue_stations) and (end_station in blue_stations):
+                    total_time,t=blue_path_calc(start_station,end_station, entrance_time)
+                    print('Estimated travel time is '+ str(total_time)+' minutes')
+                    print('Fare is '+str(fare_calculator(total_time))+' rupees')
+                elif (start_station in magenta_stations) and (end_station in magenta_stations):
+                    total_time,t=magenta_path_calc(start_station,end_station,entrance_time)
+                    print('Estimated travel time is '+ str(total_time)+' minutes')
+                    print('Fare is '+str(fare_calculator(total_time))+' rupees')
+                else:
+                    total_time=inter_color_path_calc(start_station,end_station,entrance_time)
+                    print('Estimated travel time is '+ str(total_time)+' minutes')
+                    print('Fare is '+str(fare_calculator(total_time))+' rupees')
+            else:
+                print('Invalid station inputs! Please try again')
+else:
+    print('Invalid value! Please try again')
